@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>GSAS｜資優班學生學習評量系統</title><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="assets/workspace.css"><link rel="stylesheet" href="assets/portal.css"></head><body>
+<header><div class="brand-mark" aria-hidden="true">GS</div><div><h1>GSAS 資優班學生學習評量系統</h1><p>國小一般智能資優資源班</p></div></header>
+<main>
+<div id="gateway">
+ <section class="intro"><h2>以學生為本的<br>學習評量工作平台</h2><p>整合課程指標、個別化學習目標與學生學習評量，讓教師專注於教學和觀察。</p><ul><li>學期授課及學生個別化課程</li><li>課綱指標選取、批次等第與 Word 匯入</li><li>教師觀察與評語、學期報表</li></ul></section>
+ <section class="signin"><h2>教師與管理者登入</h2><p id="gatewayStatus">請使用已獲授權的 Google 帳號。</p><div id="gatewayNotice" class="callout">教師跨帳號身分與授課權限尚待正式驗收，目前未開放教師登入。</div><button id="googleLogin" type="button" disabled>使用 Google 帳號登入</button><a id="adminLink" class="admin-link" hidden rel="noreferrer">管理者原有入口</a><p id="loginStatus" role="status" aria-live="polite"></p></section>
+</div>
+<div id="identity" hidden><span id="session">尚未登入</span><button id="logoutButton" class="secondary" type="button">登出</button><p id="error" role="alert"></p><p id="notice" role="status"></p></div>
+<script defer src="assets/config.js"></script><script defer src="assets/rpc.js"></script><script defer src="assets/auth.js"></script><script defer src="assets/workspace-init.js"></script>
+<div class="layout" id="layout" hidden>
+<nav aria-label="管理功能">
+<button data-page="academic">學期與授課配置</button>
+<button data-page="students">學生名冊</button>
+<button data-page="courses">課程與評量</button>
+<button data-page="curriculum">課綱搜尋</button>
+<button data-page="closing">學期報表檢查</button>
+<button data-page="accounts">教師帳號與連線</button>
+</nav>
+<div>
+<div id="page-academic"><section id="academic" hidden><h2>學年度與授課配置</h2><p class="muted" id="setupRole"></p>
+<div class="actions"><button type="button" class="secondary" id="loadSetup">重新讀取</button></div>
+<label>配置項目<select id="setupKind"></select></label><form id="setupForm"><div id="setupFields" class="fields"></div><div class="actions"><button type="submit" id="setupSave">儲存</button><button type="button" id="setupReset" class="secondary">新增／清空</button></div></form>
+<p id="setupStatus" role="status"></p><div class="table-scroll"><table><thead id="setupHead"></thead><tbody id="setupRows"></tbody></table></div></section>
+<script defer src="assets/modules/academic.js"></script></div>
+<div id="page-students" hidden><section id="studentAdmin" hidden><h2>學生與學期名冊</h2>
+<form id="studentForm"><div class="fields"><label>學生姓名<input id="studentName" maxlength="100" required></label><label>校內學號<input id="studentNo" maxlength="40"></label></div><div class="actions"><button type="submit" id="studentSave">新增學生</button><button type="button" class="secondary" id="studentReset">清空</button></div></form>
+<div class="table-scroll"><table><thead><tr><th>姓名</th><th>學號</th><th>操作</th></tr></thead><tbody id="studentRows"></tbody></table></div>
+<h3>學期就讀配置</h3><form id="enrollForm"><div class="fields"><label>班級<select id="enrollClass" required></select></label><label>學生<select id="enrollStudent" required></select></label><label>座號<input id="enrollSeat" type="number" min="1" max="999" required></label></div><div class="actions"><button type="submit" id="enrollSave">建立就讀紀錄</button><button type="button" class="secondary" id="enrollReset">清空</button></div></form>
+<p id="rosterStatus" role="status"></p><div class="table-scroll"><table><thead><tr><th>座號</th><th>姓名</th><th>操作</th></tr></thead><tbody id="rosterRows"></tbody></table></div></section>
+<script defer src="assets/modules/students.js"></script></div>
+<div id="page-courses" hidden><section id="courseWorkspace" hidden><h2>我的課程與學生評量</h2><label>已獲授課權限的課程<select id="workCourse"></select></label><div class="actions"><button type="button" id="loadCourse" class="secondary">讀取課程</button><button type="button" id="syncClass" hidden>建立全班共用修課</button></div><p id="workspaceStatus" role="status"></p>
+<div id="workspaceContent" hidden>
+<h3>修課名冊</h3><div class="table-scroll"><table><thead><tr><th>座號</th><th>學生</th><th>修課狀態</th><th>操作</th></tr></thead><tbody id="membershipRows"></tbody></table></div>
+<h3>共用學習目標</h3>
+<form id="goalForm"><label>學習目標<textarea id="goalText" maxlength="3000" required rows="3"></textarea></label><div class="fields"><label>評量方式<select id="goalMethods" multiple required size="5"></select></label><label>順序<input id="goalOrder" type="number" min="1" max="999" value="1" required></label></div><div class="actions"><span>新增課綱關聯：</span><button type="button" class="secondary" id="jumpSearch">選取課綱指標</button></div><div id="pickedIndicators"></div><div class="actions"><button type="submit" id="goalSave">新增共用目標</button><button type="button" class="secondary" id="goalReset">清空目標</button></div></form>
+<div class="table-scroll"><table><thead><tr><th>順序</th><th>共用目標</th><th>評量方式</th><th>課綱指標編號</th><th>操作</th></tr></thead><tbody id="goalRows"></tbody></table></div>
+<h3>個別化學習目標</h3><div class="fields"><label>學生<select id="personalStudent"></select></label><div class="actions"><button type="button" id="inheritGoals">建立尚缺的繼承目標</button></div></div>
+<form id="personalForm"><div class="fields"><label>來源類型<select id="originType"><option value="ADDED">新增 ADDED</option><option value="INHERITED">繼承 INHERITED</option><option value="OVERRIDE">改寫 OVERRIDE</option><option value="EXCLUDED">排除 EXCLUDED</option></select></label><label>來源共用目標<select id="sourceGoal"></select></label></div>
+<label>個別目標<textarea id="personalText" maxlength="3000" rows="3"></textarea></label><div class="fields"><label>評量方式<select id="personalMethods" multiple size="5"></select></label><label>順序<input id="personalOrder" type="number" min="1" max="999" value="1"></label></div>
+<div class="actions"><button type="button" class="secondary" id="jumpPersonalSearch">選取課綱指標</button></div><div id="personalPicked"></div>
+<div class="actions"><button type="submit" id="personalSave">新增個別目標</button><button type="button" class="secondary" id="personalReset">清空目標</button></div></form>
+<div class="table-scroll"><table><thead><tr><th>來源</th><th>目標</th><th>課綱指標編號</th><th>評量方式</th><th>操作</th></tr></thead><tbody id="personalRows"></tbody></table></div>
+<h3>批次評量</h3><p class="muted">儲存草稿僅寫入有調整的等第；確認評量也會確認本課程尚未確認的自有草稿。其他教師評量唯讀。</p><div class="table-scroll"><table><thead><tr><th>學生</th><th>學習目標</th><th>課綱指標編號</th><th>評量結果</th><th>狀態</th></tr></thead><tbody id="assessmentRows"></tbody></table></div><div class="actions"><button type="button" class="secondary" id="saveDraftGrades">儲存草稿</button><button type="button" id="confirmGrades">確認評量</button></div>
+<section style="margin-top:20px;padding:16px;background:#f7fafb">
+<h3>Word 評量匯入</h3>
+<p class="muted">上傳本課程已完成的 DOCX。支援每位學生各自的評量表與評語；不會上傳至雲端硬碟或外部 AI。先預覽再確認寫入。</p>
+<label>選擇 Word 評量檔案<input id="wordFile" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label>
+<div class="actions"><button id="wordPreview" type="button" class="secondary">解析並預覽</button><span id="wordStatus" role="status"></span></div>
+<div id="wordResult" hidden>
+<p id="wordSummary"></p><p id="wordWarnings" class="muted" style="white-space:pre-wrap"></p>
+<div style="display:grid;gap:8px">
+<label><input type="checkbox" id="wordGrades" checked> 匯入評量等第（確認）</label>
+<label><input type="checkbox" id="wordComments"> 匯入教師原始評語（確認）</label>
+<label><input type="checkbox" id="wordOverwriteGrades"> 允許取代我既有的不同等第</label>
+<label><input type="checkbox" id="wordOverwriteComments"> 允許取代我既有的不同評語（注意：同一學生＋教師目前只儲存一份評語，可能來自其他科目）</label>
+</div>
+<p class="muted">無法配對、他人評量、評量方式不同的紀錄一律略過；相同已確認資料不重複寫入。</p>
+<div class="table-scroll" style="max-height:420px"><table><thead><tr><th>學生</th><th>類型</th><th>學習目標／評語</th><th>原檔等第</th><th>現在資料</th><th>比對結果</th></tr></thead><tbody id="wordRows"></tbody></table></div>
+<div class="actions"><button id="wordApply" type="button">確認選定資料並匯入</button><button id="wordCancel" type="button" class="secondary">取消預覽</button></div>
+</div></section>
+<script defer src="assets/modules/wordimport.js"></script>
+
+<h3>教師觀察與評語</h3><label>學生<select id="commentStudent"></select></label><div class="actions"><button type="button" class="secondary" id="loadComment">讀取我的評語</button></div>
+<form id="commentForm" hidden><details><summary>我的評語偏好與個別化提醒（本機）</summary>
+<p class="muted">常用詞彙及寫作提醒不會自動變成學生表現。可在觀察欄逐行輸入「優勢：」「待加強：」「建議：」。</p>
+<div class="actions"><button type="button" class="secondary" id="loadCommentPrefs">讀取我的偏好</button></div>
+<div id="commentPrefsFields" hidden>
+<label>預設句型<select id="commentPrefStyle"><option value="observation">課堂觀察</option><option value="practice">學習歷程</option><option value="plain">保留原句</option><option value="balanced">亮點／待加強／建議</option></select></label>
+<label>建議字數<input type="number" id="commentPrefLength" min="30" max="1000" value="150"></label>
+<label>常用詞彙<textarea id="commentPrefTerms" maxlength="500" rows="2"></textarea></label>
+<label>寫作提醒<textarea id="commentPrefInstruction" maxlength="1000" rows="2"></textarea></label>
+<div class="actions"><button type="button" id="saveCommentPrefs">儲存我的偏好</button></div>
+</div>
+</details>
+<script defer src="assets/modules/commentassist.js"></script>
+<label>真實觀察／關鍵字<textarea id="teacherInput" rows="4" maxlength="5000"></textarea></label><div class="actions"><select aria-label="評語句型" id="style"><option value="observation">課堂觀察</option><option value="practice">學習歷程</option><option value="plain">保留原句</option><option value="balanced">亮點／待加強／建議</option><option value="preferred">使用我的偏好</option></select><button type="button" id="compose">整理評語</button></div>
+<label>評語草稿<textarea readonly id="suggestion" rows="3"></textarea></label><p id="commentAssistInfo" class="muted" role="status" style="white-space:pre-wrap"></p>
+<button type="button" class="secondary" id="adopt">帶入確認欄</button><label>教師確認評語<textarea id="finalComment" rows="4" maxlength="5000"></textarea></label><div class="actions"><button type="button" id="saveDraftComment" class="secondary">存觀察草稿</button><button type="submit" id="confirmComment">教師確認評語</button></div></form>
+</div></section>
+<script defer src="assets/modules/courses.js"></script><script defer src="assets/modules/grades.js"></script></div>
+<div id="page-curriculum" hidden><section id="curriculum" hidden><h2>課綱指標搜尋</h2><form id="curriculumForm"><div class="fields">
+<label>領域<select id="domain"><option value="">全部領域</option></select></label>
+<label>階段<select id="stage"><option value="">全部階段</option><option value="I">第一學習階段</option><option value="II">第二學習階段</option><option value="III">第三學習階段</option><option value="IV">第四學習階段</option><option value="V">第五學習階段</option><option value="E">國小核心素養</option><option value="J">國中核心素養</option><option value="U">高中核心素養</option></select></label>
+<label>類型<select id="indicatorType"><option value="">全部類型</option><option value="CORE">核心素養</option><option value="PERFORMANCE">學習表現</option><option value="CONTENT">學習內容</option></select></label>
+<label>代碼、文字或主題<input id="query" maxlength="150" placeholder="例如：探究、特情"></label></div><div class="actions"><button type="submit">搜尋</button><button type="button" class="secondary" onclick="openPage('courses')">返回目標編輯</button></div></form>
+<p id="curriculumStatus" role="status"></p><div id="indicatorResults"></div><div class="actions"><button type="button" class="secondary" id="prevPage" disabled>上一頁</button><button type="button" class="secondary" id="nextPage" disabled>下一頁</button></div></section>
+<button id="backCourse" type="button" class="secondary">返回課程評量</button><script defer src="assets/modules/curriculum.js"></script></div>
+<div id="page-closing" hidden><section><h2>學期報表檢查</h2>
+<label>學期<select id="reviewTerm"></select></label>
+<div class="actions"><button id="reviewButton" disabled>檢查缺件</button></div>
+<p id="reviewMessage" role="status"></p>
+<div class="table-scroll"><table><thead><tr><th>班級</th><th>座號</th><th>姓名</th><th>目標數</th><th>待處理</th></tr></thead><tbody id="reviewRows"></tbody></table></div></section>
+<script defer src="assets/modules/closing.js"></script>
+</div>
+<div id="page-accounts" hidden><section id="admin" hidden><h2>教師帳號白名單</h2><p class="muted">教師啟用後仍須通過身分驗證；正式資料尚不開放跨帳號登入。</p>
+<form id="form"><div class="fields"><label>Google 帳號<input id="email" type="email" maxlength="254" required autocomplete="off"></label><label>教師姓名<input id="name" maxlength="100" required></label></div>
+<div class="actions"><label><input id="enabled" type="checkbox" checked> 啟用</label><button id="save" type="submit">新增教師</button><button id="cancel" class="secondary" type="button">取消／清空</button></div></form>
+<div class="table-scroll"><table><thead><tr><th>Google 帳號</th><th>姓名</th><th>角色</th><th>狀態</th><th>操作</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section id="health" hidden><h2>資料庫連線</h2><div id="stats" class="stats"></div><button id="refreshHealth" class="secondary" type="button">檢查連線</button></section>
+<script defer src="assets/modules/accounts.js"></script></div>
+</div></div></main>
+<script defer src="assets/workspace-entry.js"></script><footer>GSAS · <span id="release"></span></footer></body></html>

@@ -1,0 +1,21 @@
+/* Public entry and authenticated workspace share the existing GSAS palette. */
+:root{--teal:#176d72;--ink:#183a40;--muted:#617b82;--paper:#ffffff;--line:#dbe4e7}
+body{background:#f4f7f8}header{padding:20px clamp(20px,5vw,72px);display:flex;align-items:center;gap:14px;background:#173d47}
+.brand-mark{font-weight:750;border:1px solid #badad9;border-radius:10px;display:grid;place-items:center;min-width:51px;height:51px;font-size:1rem;letter-spacing:.07em;color:#fff}
+header h1{font-weight:650;font-size:clamp(1.03rem,2vw,1.4rem)}header p{font-size:.86rem;margin:.2rem 0}
+#gateway{max-width:1030px;margin:40px auto 0;display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:stretch;padding:0 4px}
+#gateway section{margin:0;padding:clamp(24px,4vw,42px)}#gateway .intro{background:#e7eff0;border-color:#d3e3e3;display:flex;flex-direction:column;justify-content:center}
+#gateway h2{font-size:clamp(1.45rem,3vw,2.1rem);line-height:1.38;color:#173d47;margin:0 0 18px}
+#gateway p{line-height:1.65}#gateway .intro p{max-width:42ch;margin:0 0 18px;color:#3e5960}
+#gateway ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:12px;font-size:.95rem;color:#234750}
+#gateway li{display:flex;align-items:start;gap:10px}#gateway li::before{content:"・";color:#176d72;font-weight:700}
+#gateway .signin h2{font-size:1.3rem}#gateway .signin{display:flex;flex-direction:column;justify-content:center;gap:8px}
+#gateway .signin p{margin:0 0 8px;color:var(--muted);font-size:.92rem}
+#gateway .callout{border-left:3px solid #c18f3f;background:#fbf6eb;padding:12px 14px;border-radius:4px;color:#664d25;font-size:.9rem}
+#gateway button,#gateway .admin-link{display:flex;align-items:center;justify-content:center;text-align:center;min-height:46px;width:100%;text-decoration:none;border-radius:6px;font:inherit;font-weight:650}
+#gateway button:disabled{cursor:not-allowed;background:#e5eaeb;color:#6d7d80;opacity:1}
+#gateway .admin-link{border:1px solid #176d72;color:#176d72;background:white}
+#gateway .admin-link:hover{background:#f0f7f7}#gateway .admin-link:focus-visible,button:focus-visible{outline:3px solid #b78025;outline-offset:3px}
+#gateway #loginStatus{font-size:.94rem;color:#9a2626;min-height:1.1em}
+#logoutButton{margin-left:auto}footer{padding:24px;text-align:center;color:var(--muted);font-size:.83rem}
+@media(max-width:800px){#gateway{grid-template-columns:1fr;margin-top:12px;gap:12px}header{padding:16px}#gateway .intro{padding:24px}main{padding:16px}}

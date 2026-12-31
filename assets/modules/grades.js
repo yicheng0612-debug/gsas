@@ -1,0 +1,24 @@
+function readGrades(){const seq=workspaceSeq;if(!workspace)return;google.script.run.withFailureHandler(e=>{if(seq===workspaceSeq)fail(e)}).withSuccessHandler(list=>{if(seq!==workspaceSeq||!workspace)return;renderGrades(list);}).listCourseAssessments(workspace.course.course_id,token);}
+function renderGrades(list){const w=workspace;gradeRows=[];el('assessmentRows').replaceChildren();const byGoal=new Map(list.map(r=>[r.student_goal_id,r]));
+ for(const r of w.roster){const m=w.memberships.find(x=>x.enrollment_id===r.enrollment_id&&x.status==='ACTIVE');if(!m)continue;for(const g of w.personal_goals.filter(x=>x.student_course_id===m.student_course_id&&x.origin_type!=='EXCLUDED').sort((a,b)=>a.display_order-b.display_order)){const old=byGoal.get(g.student_goal_id),tr=document.createElement('tr');for(const v of [r.seat_no+' '+r.name,g.goal_text,personalCodes(g)]){const td=document.createElement('td');td.textContent=v;tr.append(td);}const td=document.createElement('td'),s=document.createElement('select');option(s,'','未評量');for(const lvl of w.grade_levels)option(s,lvl.grade_id,lvl.label);s.value=old?.grade_id||'';s.disabled=!!old&&!old.editable;td.append(s);tr.append(td);const status=document.createElement('td');status.textContent=old?(old.editable?(old.status==='CONFIRMED'?'已確認':'草稿'):'其他教師評量'):'未評量';tr.append(status);el('assessmentRows').append(tr);gradeRows.push({g,old,s});}}
+}
+function writeGrades(status){const seq=workspaceSeq,edits=gradeRows.filter(({old,s})=>!s.disabled&&s.value&&(s.value!==old?.grade_id||(status==='CONFIRMED'&&old?.status==='DRAFT'))).map(({g,old,s})=>({student_goal_id:g.student_goal_id,grade_id:s.value,row_version:old?.row_version??null,status,remark:old?.remark||''}));if(!edits.length){el('notice').textContent='沒有需要儲存的評量';return;}if(edits.length>100){el('error').textContent='本次最多 100 筆變更，請先分批確認或調整；其餘未儲存。';return;}el('saveDraftGrades').disabled=el('confirmGrades').disabled=true;
+ google.script.run.withFailureHandler(e=>{el('saveDraftGrades').disabled=el('confirmGrades').disabled=false;if(seq===workspaceSeq)fail(e)}).withSuccessHandler(r=>{el('saveDraftGrades').disabled=el('confirmGrades').disabled=false;if(seq!==workspaceSeq)return;el('notice').textContent=r.status==='OK'?'已儲存 '+r.saved.length+' 筆評量':r.message;readGrades();}).saveAssessmentBatch(edits,token);
+}
+el('saveDraftGrades').onclick=()=>writeGrades('DRAFT');el('confirmGrades').onclick=()=>writeGrades('CONFIRMED');
+let draftStyle=null;
+function clearSuggestion(){draftStyle=null;el('suggestion').value='';el('commentAssistInfo').textContent='';}
+el('teacherInput').oninput=clearSuggestion;
+el('style').onchange=clearSuggestion;
+el('compose').onclick=()=>{
+ const seq=commentSeq,input=el('teacherInput').value,style=el('style').value;
+ google.script.run.withFailureHandler(fail).withSuccessHandler(result=>{
+ if(seq===commentSeq&&input===el('teacherInput').value&&style===el('style').value){draftStyle=style;el('suggestion').value=result.draft;el('commentAssistInfo').textContent='本機整理，未使用外部 AI。'+(result.length_warning?'\n超過偏好字數 '+result.preferred_length+' 字，請人工精簡。':'')+(result.duplicate_count?'\n同學期自己的評語有 '+result.duplicate_count+' 份高度相似（最高 '+result.similarity_percent+'%）。請確認個別化內容。':'')+(result.preferred_terms?'\n常用詞彙提醒：'+result.preferred_terms:'')+(result.custom_instruction?'\n寫作提醒：'+result.custom_instruction:'');}
+ }).composeSmartComment(el('commentStudent').value,input,style,token);
+};
+el('adopt').onclick=()=>{const v=el('suggestion').value;if(v&&(!el('finalComment').value||confirm('取代目前確認欄的文字？')))el('finalComment').value=v;};
+el('commentStudent').onchange=()=>{commentSeq++;commentEdit=null;el('commentForm').hidden=true;};
+el('loadComment').onclick=()=>{const id=el('commentStudent').value,seq=++commentSeq;if(!id)return;el('commentForm').hidden=true;google.script.run.withFailureHandler(e=>{if(seq===commentSeq)fail(e)}).withSuccessHandler(r=>{if(seq!==commentSeq)return;commentEdit=r;clearSuggestion();el('suggestion').value=r?.ai_draft||'';el('teacherInput').value=r?.teacher_input||'';el('finalComment').value=r?.final_comment||'';el('commentForm').hidden=false;}).getMyComment(id,token);};
+function writeComment(status){const seq=commentSeq,p={enrollment_id:el('commentStudent').value,style:draftStyle,row_version:commentEdit?.row_version??null,status,teacher_input:el('teacherInput').value,final_comment:el('finalComment').value};
+ el('saveDraftComment').disabled=el('confirmComment').disabled=true;google.script.run.withFailureHandler(e=>{el('saveDraftComment').disabled=el('confirmComment').disabled=false;if(seq===commentSeq)fail(e)}).withSuccessHandler(r=>{el('saveDraftComment').disabled=el('confirmComment').disabled=false;if(seq!==commentSeq)return;el('notice').textContent=status==='CONFIRMED'?'教師評語已確認':'觀察草稿已儲存';el('loadComment').click();}).saveTeacherComment(p,token);}
+el('saveDraftComment').onclick=()=>writeComment('DRAFT');el('commentForm').onsubmit=e=>{e.preventDefault();writeComment('CONFIRMED');};
