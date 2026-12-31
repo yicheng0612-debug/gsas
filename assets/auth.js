@@ -1,14 +1,40 @@
-/* Proof-of-possession login: token only in memory, never in the URL or storage. */
+/* Proof-of-possession login: optional tab-only resume, never put credentials in URLs. */
 (()=>{
   'use strict';
   const base64url=bytes=>btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
   const tokenShape=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{43}$/.test(x);
   const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   let current=null,epoch=0,expiryTimer;
+  const key='gsas.oidc-test.session.v1';
+  function forget(){try{sessionStorage.removeItem(key);}catch{}}
   function clear(){
+    forget();
     epoch++;current=null;clearTimeout(expiryTimer);
   }
-  async function login(){
+  async function activate(r,attempt,remember){
+    const user=await GSAS_RPC.call('getSession',r.token);
+    if(attempt!==epoch||r.expires<=Date.now()||user?.mode!=='OIDC_TEST'||
+       !['ADMIN','TEACHER'].includes(user.role)||typeof user.email!=='string')
+      throw Error('登入已失效，請重新登入。');
+    current=r.token;
+    if(remember){
+      try{sessionStorage.setItem(key,JSON.stringify({token:current,expires:r.expires}));}catch{}
+    }
+    expiryTimer=setTimeout(()=>window.dispatchEvent(new Event('gsas-session-expired')),r.expires-Date.now());
+    return {user,token:current,expires:r.expires};
+  }
+  async function resume(){
+    if(!GSAS_RPC.enabled()||current)return null;
+    let r;
+    try{r=JSON.parse(sessionStorage.getItem(key));}catch{forget();return null;}
+    if(!r)return null;
+    if(!tokenShape(r.token)||!Number.isSafeInteger(r.expires)||r.expires<=Date.now()||r.expires>Date.now()+1800000){
+      forget();return null;
+    }
+    try{return await activate(r,epoch,false);}
+    catch(e){if(e.code==='NETWORK')throw e;forget();return null;}
+  }
+  async function login(remember=false){
     if(!GSAS_RPC.enabled())throw Error('教師登入尚未開放。');
     clear();
     const attempt=epoch, popup=window.open('about:blank','_blank','popup,width=520,height=720');
@@ -30,11 +56,7 @@
         if(attempt!==epoch)throw Error('登入已取消。');
         if(r.status==='WAIT')continue;
         if(r.status!=='OK'||!tokenShape(r.token)||!Number.isSafeInteger(r.expires)||r.expires<=Date.now()||r.expires>Date.now()+1800000)throw Error('登入憑證無法驗證。');
-        const user=await GSAS_RPC.call('getSession',r.token);
-        if(attempt!==epoch||user?.mode!=='OIDC_TEST'||!['ADMIN','TEACHER'].includes(user.role)||typeof user.email!=='string')throw Error('帳號或環境未獲授權。');
-        current=r.token;
-        expiryTimer=setTimeout(()=>window.dispatchEvent(new Event('gsas-session-expired')),r.expires-Date.now());
-        return {user,token:current};
+        return await activate(r,attempt,remember);
       }
       throw Error('登入已逾期或取消，請重新開始。');
     }finally{try{popup.close();}catch(_){}}
@@ -43,5 +65,6 @@
     const t=current;clear();
     if(t){try{await GSAS_RPC.call('logoutGoogle',t);}catch(_){}}
   }
-  window.GSAS_AUTH=Object.freeze({login,logout,clear});
+  window.GSAS_AUTH=Object.freeze({login,resume,logout,clear});
 })();
+

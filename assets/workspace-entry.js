@@ -22,10 +22,21 @@ el('release').textContent=config.release;
 const loginStatus=t=>{el('loginStatus').textContent=t;};
 loginButton.disabled=true;
 let connected=false;
+const remember=document.createElement('input');
+remember.type='checkbox';
+if(GSAS_RPC.enabled()){
+ const label=document.createElement('label');
+ label.append(remember,' 在此分頁保持登入（最多 30 分鐘，公用電腦請勿勾選）');
+ loginButton.before(label);
+}
 async function connectBackend(){
  if(!GSAS_RPC.enabled())return;
  loginStatus('正在確認測試服務連線…');
- try{await GSAS_RPC.connect();}
+ try{
+  await GSAS_RPC.connect();
+  const restored=await GSAS_AUTH.resume();
+  if(restored){showWorkspace(restored);return;}
+ }
  catch(e){
   loginStatus(e.message);
   const retry=document.createElement('button');
@@ -40,22 +51,25 @@ async function connectBackend(){
  el('gatewayStatus').textContent='Google 登入後，由後端驗證帳號及授課權限。';
  el('gatewayNotice').textContent='目前僅許可隔離驗證環境；正式資料不開放跨帳號存取。';
 }
-connectBackend();
-loginButton.onclick=async()=>{
- if(!connected||loginButton.disabled)return;
- loginButton.disabled=true;loginStatus('正在進行 Google 帳號驗證…');
- try{
-  const r=await GSAS_AUTH.login(),u=r.user;token=r.token;mode=u.mode;sessionRole=u.role;
+function showWorkspace(r){
+  const u=r.user;token=r.token;mode=u.mode;sessionRole=u.role;
   el('session').textContent=u.email+' ｜ '+(u.role==='ADMIN'?'管理者':'教師')+' ｜ '+u.version+'（隔離驗證）';
   for(const b of pages)b.hidden=u.role!=='ADMIN'&&['students','closing','accounts'].includes(b.dataset.page);
   el('gateway').hidden=true;el('layout').hidden=false;el('identity').hidden=false;
   el('admin').hidden=el('health').hidden=u.role!=='ADMIN';
   openPage('academic');loginStatus('');
+}
+connectBackend();
+loginButton.onclick=async()=>{
+ if(!connected||loginButton.disabled)return;
+ loginButton.disabled=true;loginStatus('正在進行 Google 帳號驗證…');
+ try{
+  showWorkspace(await GSAS_AUTH.login(remember.checked));
  }catch(e){GSAS_AUTH.clear();token=null;sessionRole=null;loginStatus(e.message||'登入失敗。');loginButton.disabled=!GSAS_RPC.enabled();}
 };
 function endSession(){
  // Reload clears DOM and pending in-memory student data. Never persist private
- // response bodies, token or grading drafts in local/session storage or cache.
+ // response bodies or grading drafts in local/session storage or cache.
  token=null;sessionRole=null;GSAS_AUTH.clear();el('layout').hidden=true;
  window.location.reload();
 }
