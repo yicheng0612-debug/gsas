@@ -2,9 +2,9 @@
 (()=>{
   'use strict';
   const codes={DISABLED:'教師登入尚未開放。',BAD_REQUEST:'請求格式不合法。',AUTH_REQUIRED:'登入已失效，請重新登入。',FORBIDDEN:'帳號沒有此項操作權限。',LOGIN_FAILED:'Google 登入失敗、帳號未授權或已過期。',REQUEST_REJECTED:'操作未確認；請重新讀取資料或檢查輸入內容，勿直接重送。'};
-  const methods=new Set('beginGoogleLogin pollGoogleLogin getSession getHealth listWhitelist saveWhitelist listTeachingSetup saveAcademicConfig saveTeachingAssignment listStudentRegistry saveStudent listClassRoster saveEnrollment listCourseWorkspace saveStudentCourse syncCommonCourse saveCommonGoal syncInheritedGoals savePersonalGoal listCourseAssessments saveAssessmentBatch getMyComment composeSmartComment saveTeacherComment getCommentPreferences saveCommentPreferences listCurriculumDomains searchCurriculum previewWordImport applyWordImport reviewSemester logoutGoogle'.split(' '));
+  const methods=new Set('checkConnection beginGoogleLogin pollGoogleLogin getSession getHealth listWhitelist saveWhitelist listTeachingSetup saveAcademicConfig saveTeachingAssignment listStudentRegistry saveStudent listClassRoster saveEnrollment listCourseWorkspace saveStudentCourse syncCommonCourse saveCommonGoal syncInheritedGoals savePersonalGoal listCourseAssessments saveAssessmentBatch getMyComment composeSmartComment saveTeacherComment getCommentPreferences saveCommentPreferences listCurriculumDomains searchCurriculum previewWordImport applyWordImport reviewSemester logoutGoogle'.split(' '));
   const error=(code,message)=>Object.assign(new Error(message||codes[code]||'連線未確認。'),{code});
-  const enabled=()=>window.GSAS_CONFIG?.rpcEnabled===true&&typeof window.GSAS_CONFIG.rpcUrl==='string'&&/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(window.GSAS_CONFIG.rpcUrl);
+  const enabled=()=>window.GSAS_CONFIG?.rpcEnabled===true&&window.GSAS_CONFIG.rpcUrl!==window.GSAS_CONFIG.adminUrl&&typeof window.GSAS_CONFIG.rpcUrl==='string'&&/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(window.GSAS_CONFIG.rpcUrl);
   async function call(method,...args){
     if(!enabled())throw error('DISABLED');
     if(!methods.has(method))throw error('BAD_REQUEST');
@@ -37,6 +37,11 @@
       return (...args)=>{call(name,...args).then(success,failure);};
     }});
   }
-  window.GSAS_RPC=Object.freeze({enabled,call});
+  async function connect(){
+    const info=await call('checkConnection');
+    if(info?.service!=='GSAS'||info.mode!=='OIDC_TEST'||info.protocol!==1)
+      throw error('INCOMPATIBLE','後端版本或環境不符，請聯絡管理者。');
+  }
+  window.GSAS_RPC=Object.freeze({enabled,call,connect});
   window.google=Object.freeze({script:Object.freeze({get run(){return chain();}})});
 })();

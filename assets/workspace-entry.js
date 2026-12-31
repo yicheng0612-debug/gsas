@@ -20,12 +20,29 @@ if(/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(confi
 }
 el('release').textContent=config.release;
 const loginStatus=t=>{el('loginStatus').textContent=t;};
-loginButton.disabled=!GSAS_RPC.enabled();
-if(GSAS_RPC.enabled()){
+loginButton.disabled=true;
+let connected=false;
+async function connectBackend(){
+ if(!GSAS_RPC.enabled())return;
+ loginStatus('正在確認測試服務連線…');
+ try{await GSAS_RPC.connect();}
+ catch(e){
+  loginStatus(e.message);
+  const retry=document.createElement('button');
+  retry.type='button';retry.textContent='重新檢查連線';
+  retry.onclick=()=>{retry.remove();connectBackend();};
+  el('loginStatus').after(retry);
+  return;
+ }
+ connected=true;
+ loginStatus('');
+ loginButton.disabled=false;
  el('gatewayStatus').textContent='Google 登入後，由後端驗證帳號及授課權限。';
  el('gatewayNotice').textContent='目前僅許可隔離驗證環境；正式資料不開放跨帳號存取。';
 }
+connectBackend();
 loginButton.onclick=async()=>{
+ if(!connected||loginButton.disabled)return;
  loginButton.disabled=true;loginStatus('正在進行 Google 帳號驗證…');
  try{
   const r=await GSAS_AUTH.login(),u=r.user;token=r.token;mode=u.mode;sessionRole=u.role;
