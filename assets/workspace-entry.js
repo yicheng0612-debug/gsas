@@ -10,6 +10,7 @@ function openPage(name){
  if(name==='curriculum'&&el('curriculum').hidden)loadDomains();
  if(name==='closing'&&setup)renderReviewTerms();
  if(['academic','students','courses','closing'].includes(name)&&!setup&&!el('loadSetup').disabled)loadSetup();
+ try{sessionStorage.setItem('gsas.page',name);}catch{}
  window.scrollTo(0,0);
 }
 for(const b of pages)b.onclick=()=>openPage(b.dataset.page);
@@ -26,7 +27,7 @@ const remember=document.createElement('input');
 remember.type='checkbox';
 if(GSAS_RPC.enabled()){
  const label=document.createElement('label');
- label.append(remember,' 在此分頁保持登入（最多 30 分鐘，公用電腦請勿勾選）');
+ label.append(remember,' 在此分頁保持登入（閒置約 30 分鐘登出，最長 8 小時，公用電腦請勿勾選）');
  loginButton.before(label);
 }
 async function connectBackend(){
@@ -57,7 +58,10 @@ function showWorkspace(r){
   for(const b of pages)b.hidden=u.role!=='ADMIN'&&['students','closing','accounts'].includes(b.dataset.page);
   el('gateway').hidden=true;el('layout').hidden=false;el('identity').hidden=false;
   el('admin').hidden=el('health').hidden=u.role!=='ADMIN';
-  openPage('academic');loginStatus('');
+  sessionClock.start(r);
+  let page='academic';
+  try{page=sessionStorage.getItem('gsas.page')||page;}catch{}
+  openPage(pages.some(b=>!b.hidden&&b.dataset.page===page)?page:'academic');loginStatus('');
 }
 connectBackend();
 loginButton.onclick=async()=>{
@@ -70,8 +74,10 @@ loginButton.onclick=async()=>{
 function endSession(){
  // Reload clears DOM and pending in-memory student data. Never persist private
  // response bodies or grading drafts in local/session storage or cache.
+ try{sessionStorage.removeItem('gsas.page');}catch{}
  token=null;sessionRole=null;GSAS_AUTH.clear();el('layout').hidden=true;
  window.location.reload();
 }
 logoutButton.onclick=()=>{logoutButton.disabled=true;GSAS_AUTH.logout().finally(endSession);};
 window.addEventListener('gsas-session-expired',endSession);
+

@@ -27,7 +27,7 @@ function selectIndicator(r,copy=false){
  const linked=existingLinks(personal).some(x=>x.indicator_id===r.indicator_id);
  if(!linked&&target.size>=50&&!target.has(r.indicator_id)){el('error').textContent='每個目標最多新增 50 個指標';return;}
  if(copy&&!useOfficial(r,personal))return;
- if(!linked)target.set(r.indicator_id,r);
+ if(!linked)target.set(r.indicator_id,r);if(typeof goalTools!=='undefined')goalTools.used(r);
  renderPicked();
  el('notice').textContent=r.official_code+' 已連結至'+(personal?'個別':'共用')+'目標，儲存目標後生效。';
 }
@@ -67,6 +67,7 @@ function renderWorkspace(){
   const n=indicatorCodes('GOAL',g.goal_id);
   tableRow('goalRows',[g.display_order,g.goal_text,methodsArray(g.method_codes).join('、'),n],[createButton('編輯',()=>{resetGoal();goalEdit=g;renderPicked();el('goalText').value=g.goal_text;setMethods('goalMethods',g.method_codes);el('goalOrder').value=g.display_order;el('goalSave').textContent='儲存共用目標';})]);
  }
+ if(typeof goalTools!=='undefined')goalTools.render(w,personalSelect);
  renderPersonal();
 }
 function updateOrigin(){const type=el('originType').value,own=type==='ADDED'||type==='OVERRIDE';el('sourceGoal').disabled=type==='ADDED'||!!personalEdit;el('sourceGoal').required=type!=='ADDED';el('personalText').disabled=!own;el('personalText').required=own;el('personalMethods').disabled=!own;el('personalMethods').required=own;el('personalOrder').disabled=!own;el('personalOrder').required=own;el('jumpPersonalSearch').disabled=!own;if(!own){personalPicked.clear();renderPicked();}}

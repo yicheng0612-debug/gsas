@@ -20,9 +20,9 @@ function renderLearningNav(){
  if(old&&el('workCourse').value===old)readWorkspace();else{workspace=null;workspaceSeq++;el('workspaceContent').hidden=true;}
 }
 function loadRegistry(serial=learnSerial){google.script.run.withFailureHandler(e=>{if(serial===learnSerial)fail(e)}).withSuccessHandler(list=>{
- if(serial!==learnSerial)return;registry=list;el('studentRows').replaceChildren();
+ if(serial!==learnSerial)return;registry=list;if(typeof recordTools!=="undefined")recordTools.students();el('studentRows').replaceChildren();
  for(const r of list)tableRow('studentRows',[r.name,r.school_student_no],[createButton('編輯',()=>{studentEdit=r;el('studentName').value=r.name;el('studentNo').value=r.school_student_no;el('studentSave').textContent='更新學生';})]);
- activeSelect('enrollStudent',list.filter(r=>r.status==='ACTIVE').map(r=>[r.student_id,r.name]),el('enrollStudent').value);
+ activeSelect('enrollStudent',list.filter(r=>r.status==='ACTIVE'&&!['TRANSFER_OUT','GRADUATED'].includes(r.enrollment_state)).map(r=>[r.student_id,r.name]),el('enrollStudent').value);
 }).listStudentRegistry(token);}
 function resetStudent(){studentEdit=null;el('studentForm').reset();el('studentSave').textContent='新增學生';}
 el('studentReset').onclick=resetStudent;

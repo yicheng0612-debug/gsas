@@ -58,7 +58,7 @@ function loadSetup(){ el('academic').hidden=false;
   for(const [k,v] of Object.entries(setups))if(r.role==='ADMIN'||k==='ASSIGNMENT')option(sel,k,v.label);
   if([...sel.options].some(o=>o.value===prior))sel.value=prior;
   el('setupRole').textContent=r.role==='ADMIN'?'管理者可配置學年度、導師與授課。':'教師可提出授課安排，管理者核准後才能讀寫該課程的評量。';
-  el('academic').hidden=false;renderSetupForm();renderLearningNav();renderReviewTerms();
+  el('academic').hidden=false;renderSetupForm();renderLearningNav();renderReviewTerms();if(typeof schoolTools!=="undefined")schoolTools.refresh();if(typeof recordTools!=="undefined")recordTools.refresh();
  }).listTeachingSetup(token);
 }
 el('loadSetup').onclick=loadSetup;el('setupKind').onchange=()=>{editing=null;renderSetupForm();};el('setupReset').onclick=()=>{editing=null;renderSetupForm();};

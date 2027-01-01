@@ -65,6 +65,17 @@
     const t=current;clear();
     if(t){try{await GSAS_RPC.call('logoutGoogle',t);}catch(_){}}
   }
-  window.GSAS_AUTH=Object.freeze({login,resume,logout,clear});
+  function extend(expires){
+    if(!current||!Number.isSafeInteger(expires)||expires<=Date.now()||expires>Date.now()+1800000)return false;
+    try{
+      const saved=JSON.parse(sessionStorage.getItem(key));
+      if(saved?.token===current)sessionStorage.setItem(key,JSON.stringify({token:current,expires}));
+    }catch{}
+    clearTimeout(expiryTimer);
+    expiryTimer=setTimeout(()=>window.dispatchEvent(new Event('gsas-session-expired')),expires-Date.now());
+    return true;
+  }
+  window.GSAS_AUTH=Object.freeze({login,resume,logout,clear,extend});
 })();
+
 

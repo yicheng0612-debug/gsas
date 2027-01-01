@@ -1,0 +1,10 @@
+#layout details{border:1px solid #cbdedc;border-radius:10px;background:#f6fbfa;margin:14px 0;padding:14px}
+#layout summary{cursor:pointer;font-weight:650;color:#13594e}
+#layout details[open] summary{margin-bottom:14px}
+#layout details button,#curriculum article button{margin:4px}
+#layout fieldset{border:1px solid #c7d9dc;min-width:0;max-height:320px;overflow:auto}
+#layout input[type=checkbox]{width:auto;margin-right:9px;vertical-align:middle}
+#layout details output{display:block;margin-top:10px;color:#245360}
+#layout input[type=search]{margin:8px 0;max-width:100%}
+#layout details button{white-space:normal;overflow-wrap:anywhere}
+#layout details label{display:block;margin:8px 0}

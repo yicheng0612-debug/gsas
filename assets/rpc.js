@@ -2,10 +2,17 @@
 (()=>{
   'use strict';
   const codes={DISABLED:'教師登入尚未開放。',BAD_REQUEST:'請求格式不合法。',AUTH_REQUIRED:'登入已失效，請重新登入。',FORBIDDEN:'帳號沒有此項操作權限。',LOGIN_FAILED:'Google 登入失敗、帳號未授權或已過期。',REQUEST_REJECTED:'操作未確認；請重新讀取資料或檢查輸入內容，勿直接重送。'};
-  const methods=new Set('checkConnection beginGoogleLogin pollGoogleLogin getSession getHealth listWhitelist saveWhitelist listTeachingSetup saveAcademicConfig saveTeachingAssignment listStudentRegistry saveStudent listClassRoster saveEnrollment listCourseWorkspace saveStudentCourse syncCommonCourse saveCommonGoal syncInheritedGoals savePersonalGoal listCourseAssessments saveAssessmentBatch getMyComment composeSmartComment saveTeacherComment getCommentPreferences saveCommentPreferences listCurriculumDomains searchCurriculum previewWordImport applyWordImport reviewSemester logoutGoogle'.split(' '));
+  const methods=new Set('readGoalLibrary storeGoalLibrary schoolDetails studentHistory reorderGoals renewSession recentActions batchSchool applyGoals checkConnection beginGoogleLogin pollGoogleLogin getSession getHealth listWhitelist saveWhitelist listTeachingSetup saveAcademicConfig saveTeachingAssignment listStudentRegistry saveStudent listClassRoster saveEnrollment listCourseWorkspace saveStudentCourse syncCommonCourse saveCommonGoal syncInheritedGoals savePersonalGoal listCourseAssessments saveAssessmentBatch getMyComment composeSmartComment saveTeacherComment getCommentPreferences saveCommentPreferences listCurriculumDomains searchCurriculum previewWordImport applyWordImport reviewSemester logoutGoogle'.split(' '));
   const error=(code,message)=>Object.assign(new Error(message||codes[code]||'連線未確認。'),{code});
   const enabled=()=>window.GSAS_CONFIG?.rpcEnabled===true&&window.GSAS_CONFIG.rpcUrl!==window.GSAS_CONFIG.adminUrl&&typeof window.GSAS_CONFIG.rpcUrl==='string'&&/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(window.GSAS_CONFIG.rpcUrl);
-  async function call(method,...args){
+  const pending=new Map();
+  function call(method,...args){
+    if(!/^(list|search|get)/.test(method))return send(method,...args);
+    const key=JSON.stringify([method,args]);
+    if(!pending.has(key))pending.set(key,send(method,...args).finally(()=>pending.delete(key)));
+    return pending.get(key);
+  }
+  async function send(method,...args){
     if(!enabled())throw error('DISABLED');
     if(!methods.has(method))throw error('BAD_REQUEST');
     const body=JSON.stringify({v:1,method,args});
