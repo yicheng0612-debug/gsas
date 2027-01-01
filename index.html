@@ -8,7 +8,7 @@
  <section class="signin"><h2>教師與管理者登入</h2><p id="gatewayStatus">請使用已獲授權的 Google 帳號。</p><div id="gatewayNotice" class="callout">教師跨帳號身分與授課權限尚待正式驗收，目前未開放教師登入。</div><button id="googleLogin" type="button" disabled>使用 Google 帳號登入</button><a id="adminLink" class="admin-link" hidden rel="noreferrer">管理者原有入口</a><p id="loginStatus" role="status" aria-live="polite"></p></section>
 </div>
 <div id="identity" hidden><span id="session">尚未登入</span><button id="logoutButton" class="secondary" type="button">登出</button><p id="error" role="alert"></p><p id="notice" role="status"></p></div>
-<script defer src="assets/config.js?v=124"></script><script defer src="assets/rpc.js?v=124"></script><script defer src="assets/auth.js?v=124"></script><script defer src="assets/workspace-init.js?v=124"></script>
+<script defer src="assets/config.js?v=1241"></script><script defer src="assets/rpc.js?v=1241"></script><script defer src="assets/auth.js?v=1241"></script><script defer src="assets/workspace-init.js?v=1241"></script>
 <div class="layout" id="layout" hidden>
 <nav aria-label="管理功能">
 <button data-page="academic">學期與授課配置</button>
@@ -23,14 +23,14 @@
 <div class="actions"><button type="button" class="secondary" id="loadSetup">重新讀取</button></div>
 <label>配置項目<select id="setupKind"></select></label><form id="setupForm"><div id="setupFields" class="fields"></div><div class="actions"><button type="submit" id="setupSave">儲存</button><button type="button" id="setupReset" class="secondary">新增／清空</button></div></form>
 <p id="setupStatus" role="status"></p><div class="table-scroll"><table><thead id="setupHead"></thead><tbody id="setupRows"></tbody></table></div></section>
-<script defer src="assets/modules/academic.js?v=124"></script>
+<script defer src="assets/modules/academic.js?v=1241"></script>
 </div>
 <div id="page-students" hidden><section id="studentAdmin" hidden><h2>學生與學期名冊</h2>
 <form id="studentForm"><div class="fields"><label>學生姓名<input id="studentName" maxlength="100" required></label><label>校內學號<input id="studentNo" maxlength="40"></label></div><div class="actions"><button type="submit" id="studentSave">新增學生</button><button type="button" class="secondary" id="studentReset">清空</button></div></form>
 <div class="table-scroll"><table><thead><tr><th>姓名</th><th>學號</th><th>操作</th></tr></thead><tbody id="studentRows"></tbody></table></div>
 <h3>學期就讀配置</h3><form id="enrollForm"><div class="fields"><label>班級<select id="enrollClass" required></select></label><label>學生<select id="enrollStudent" required></select></label><label>座號<input id="enrollSeat" type="number" min="1" max="999" required></label></div><div class="actions"><button type="submit" id="enrollSave">建立就讀紀錄</button><button type="button" class="secondary" id="enrollReset">清空</button></div></form>
 <p id="rosterStatus" role="status"></p><div class="table-scroll"><table><thead><tr><th>座號</th><th>姓名</th><th>操作</th></tr></thead><tbody id="rosterRows"></tbody></table></div></section>
-<script defer src="assets/modules/students.js?v=124"></script>
+<script defer src="assets/modules/students.js?v=1241"></script>
 </div>
 <div id="page-courses" hidden><section id="courseWorkspace" hidden><h2>我的課程與學生評量</h2><label>已獲授課權限的課程<select id="workCourse"></select></label><div class="actions"><button type="button" id="loadCourse" class="secondary">讀取課程</button><button type="button" id="syncClass" hidden>建立全班共用修課</button></div><p id="workspaceStatus" role="status"></p>
 <div id="workspaceContent" hidden>
@@ -62,7 +62,7 @@
 <div class="table-scroll" style="max-height:420px"><table><thead><tr><th>學生</th><th>類型</th><th>學習目標／評語</th><th>原檔等第</th><th>現在資料</th><th>比對結果</th></tr></thead><tbody id="wordRows"></tbody></table></div>
 <div class="actions"><button id="wordApply" type="button">確認選定資料並匯入</button><button id="wordCancel" type="button" class="secondary">取消預覽</button></div>
 </div></section>
-<script defer src="assets/modules/wordimport.js?v=124"></script>
+<script defer src="assets/modules/wordimport.js?v=1241"></script>
 
 
 <h3>教師觀察與評語</h3><label>學生<select id="commentStudent"></select></label><div class="actions"><button type="button" class="secondary" id="loadComment">讀取我的評語</button></div>
@@ -77,14 +77,14 @@
 <div class="actions"><button type="button" id="saveCommentPrefs">儲存我的偏好</button></div>
 </div>
 </details>
-<script defer src="assets/modules/commentassist.js?v=124"></script>
+<script defer src="assets/modules/commentassist.js?v=1241"></script>
 
 <label>真實觀察／關鍵字<textarea id="teacherInput" rows="4" maxlength="5000"></textarea></label><div class="actions"><select aria-label="評語句型" id="style"><option value="observation">課堂觀察</option><option value="practice">學習歷程</option><option value="plain">保留原句</option><option value="balanced">亮點／待加強／建議</option><option value="preferred">使用我的偏好</option></select><button type="button" id="compose">整理評語</button></div>
 <label>評語草稿<textarea readonly id="suggestion" rows="3"></textarea></label><p id="commentAssistInfo" class="muted" role="status" style="white-space:pre-wrap"></p>
 <button type="button" class="secondary" id="adopt">帶入確認欄</button><label>教師確認評語<textarea id="finalComment" rows="4" maxlength="5000"></textarea></label><div class="actions"><button type="button" id="saveDraftComment" class="secondary">存觀察草稿</button><button type="submit" id="confirmComment">教師確認評語</button></div></form>
 </div></section>
-<script defer src="assets/modules/courses.js?v=124"></script>
-<script defer src="assets/modules/grades.js?v=124"></script>
+<script defer src="assets/modules/courses.js?v=1241"></script>
+<script defer src="assets/modules/grades.js?v=1241"></script>
 </div>
 <div id="page-curriculum" hidden><section id="curriculum" hidden><h2>課綱指標搜尋</h2><form id="curriculumForm"><div class="fields">
 <label>領域<select id="domain"><option value="">全部領域</option></select></label>
@@ -92,14 +92,14 @@
 <label>類型<select id="indicatorType"><option value="">全部類型</option><option value="CORE">核心素養</option><option value="PERFORMANCE">學習表現</option><option value="CONTENT">學習內容</option></select></label>
 <label>代碼、文字或主題<input id="query" maxlength="150" placeholder="例如：探究、特情"></label></div><div class="actions"><button type="submit">搜尋</button><button type="button" class="secondary" onclick="openPage('courses')">返回目標編輯</button></div></form>
 <p id="curriculumStatus" role="status"></p><div id="indicatorResults"></div><div class="actions"><button type="button" class="secondary" id="prevPage" disabled>上一頁</button><button type="button" class="secondary" id="nextPage" disabled>下一頁</button></div></section>
-<button id="backCourse" type="button" class="secondary">返回課程評量</button><script defer src="assets/modules/curriculum.js?v=124"></script>
+<button id="backCourse" type="button" class="secondary">返回課程評量</button><script defer src="assets/modules/curriculum.js?v=1241"></script>
 </div>
 <div id="page-closing" hidden><section><h2>學期報表檢查</h2>
 <label>學期<select id="reviewTerm"></select></label>
 <div class="actions"><button id="reviewButton" disabled>檢查缺件</button></div>
 <p id="reviewMessage" role="status"></p>
 <div class="table-scroll"><table><thead><tr><th>班級</th><th>座號</th><th>姓名</th><th>目標數</th><th>待處理</th></tr></thead><tbody id="reviewRows"></tbody></table></div></section>
-<script defer src="assets/modules/closing.js?v=124"></script>
+<script defer src="assets/modules/closing.js?v=1241"></script>
 
 </div>
 <div id="page-accounts" hidden><section id="admin" hidden><h2>教師帳號白名單</h2><p class="muted">教師啟用後仍須通過身分驗證；正式資料尚不開放跨帳號登入。</p>
@@ -107,8 +107,8 @@
 <div class="actions"><label><input id="enabled" type="checkbox" checked> 啟用</label><button id="save" type="submit">新增教師</button><button id="cancel" class="secondary" type="button">取消／清空</button></div></form>
 <div class="table-scroll"><table><thead><tr><th>Google 帳號</th><th>姓名</th><th>角色</th><th>狀態</th><th>操作</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section id="health" hidden><h2>資料庫連線</h2><div id="stats" class="stats"></div><button id="refreshHealth" class="secondary" type="button">檢查連線</button></section>
-<script defer src="assets/modules/accounts.js?v=124"></script>
+<script defer src="assets/modules/accounts.js?v=1241"></script>
 </div>
 </div></div></main>
-<script defer src="assets/session.js?v=124"></script><script defer src="assets/school.js?v=124"></script><script defer src="assets/records.js?v=124"></script><script defer src="assets/goals.js?v=124"></script><script defer src="assets/catalog-cache.js?v=124"></script><script defer src="assets/workspace-entry.js?v=124"></script><footer>GSAS · <span id="release"></span></footer></body></html>
+<script defer src="assets/session.js?v=1241"></script><script defer src="assets/school.js?v=1241"></script><script defer src="assets/records.js?v=1241"></script><script defer src="assets/goals.js?v=1241"></script><script defer src="assets/catalog-cache.js?v=1241"></script><script defer src="assets/workspace-entry.js?v=1241"></script><footer>GSAS · <span id="release"></span></footer></body></html>
 

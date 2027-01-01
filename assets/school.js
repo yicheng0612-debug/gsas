@@ -12,7 +12,7 @@ const schoolTools=(()=>{
  }
  for(const [id,label] of [['rows','搜尋教師姓名或帳號'],['studentRows','搜尋姓名或學號'],['setupRows','篩選目前清單'],['goalRows','搜尋目標或指標']])filter(id,label);
  const bulk=panel(el('studentForm'),'批次建立學生名冊');
- bulk.innerHTML='<p>選擇 UTF-8 CSV，或從 Excel 複製兩欄貼上。第一列為學號、姓名，每批最多 300 人。</p><input type="file" accept=".csv,.tsv,.txt"><textarea rows="4" placeholder="學號,姓名" aria-label="匯入名冊"></textarea><output></output>';
+ bulk.insertAdjacentHTML('beforeend','<p>選擇 UTF-8 CSV，或從 Excel 複製兩欄貼上。第一列為學號、姓名，每批最多 300 人。</p><input type="file" accept=".csv,.tsv,.txt"><textarea rows="4" placeholder="學號,姓名" aria-label="匯入名冊"></textarea><output></output>');
  const text=bulk.querySelector('textarea'),msg=bulk.querySelector('output');
  bulk.querySelector('input').onchange=async e=>{
    const f=e.target.files[0];if(!f)return;
@@ -51,14 +51,14 @@ const schoolTools=(()=>{
  }
  bulk.append(createButton('確認新增',e=>{const rows=review();if(rows)batch(e.currentTarget,{kind:'REGISTER',rows},'新增 '+rows.length+' 位學生');}));
  const copy=panel(el('setupForm'),'跨學期升級、複製名冊與課程');copy.hidden=true;
- copy.innerHTML='<div class="fields"><label>來源班級<select></select></label><label>目的班級<select></select></label></div><p>名冊沿用原座號，略過已編班學生。課程只複製基本設定，不沿用授權或成績。</p>';
+ copy.insertAdjacentHTML('beforeend','<div class="fields"><label>來源班級<select></select></label><label>目的班級<select></select></label></div><p>名冊沿用原座號，略過已編班學生。課程只複製基本設定，不沿用授權或成績。</p>');
  const [from,to]=copy.querySelectorAll('select');
  for(const [kind,title] of [['PROMOTE','複製名冊'],['COURSES','複製課程']])copy.append(createButton(title,e=>{
    if(!from.value||!to.value||from.value===to.value){el('error').textContent='請選擇兩個不同班級';return;}
    batch(e.currentTarget,{kind,from:from.value,to:to.value},title+'至 '+to.selectedOptions[0].textContent);
  }));
  const audit=panel(el('form'),'最近 100 筆操作紀錄');
- audit.innerHTML='<div class="table-scroll"><table><thead><tr><th>時間</th><th>操作者代碼</th><th>動作</th><th>資料</th><th>結果</th></tr></thead><tbody></tbody></table></div>';
+ audit.insertAdjacentHTML('beforeend','<div class="table-scroll"><table><thead><tr><th>時間</th><th>操作者代碼</th><th>動作</th><th>資料</th><th>結果</th></tr></thead><tbody></tbody></table></div>');
  audit.ontoggle=async()=>{
    if(!audit.open||sessionRole!=='ADMIN')return;
    const body=audit.querySelector('tbody');body.replaceChildren();
